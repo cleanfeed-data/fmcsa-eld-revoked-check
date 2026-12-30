@@ -1,0 +1,26 @@
+name: Weekly FMCSA ELD check
+
+on:
+  schedule:
+    # Mondays 13:00 UTC (08:00 US Eastern in winter, 09:00 in summer)
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eld-check:
+    # Skip the upstream template, which has no fleet list or token.
+    if: github.repository != 'cleanfeed-data/fmcsa-eld-revoked-check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Check fleet ELDs against the FMCSA lists
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          FLEET_FILE: fleet.json
+        run: bash scripts/check-fleet.sh
